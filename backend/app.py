@@ -1,0 +1,164 @@
+from flask import Flask, request, jsonify, send_from_directory
+from flask_sqlalchemy import SQLAlchemy
+from flask_cors import CORS
+from models import db, User, Task
+from datetime import datetime, date, timedelta
+import os
+import sys
+
+if getattr(sys, 'frozen', False):
+    base_path = sys._MEIPASS
+    backend_path = os.path.join(base_path, 'backend')
+else:
+    backend_path = os.path.join(os.path.dirname(__file__))
+
+if backend_path not in sys.path:
+    sys.path.insert(0, backend_path)
+
+frontend_folder = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'frontend'))
+app = Flask(__name__, static_folder=frontend_folder, static_url_path='')
+
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///datebase.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+db.init_app(app)
+CORS(app)
+
+with app.app_context():
+    db.create_all()
+
+
+@app.route('/')
+def serve_index():
+    return send_from_directory(app.static_folder, 'index.html')
+
+@app.route('/<path:path>')
+def serve_static(path):
+    return send_from_directory(app.static_folder, path)
+
+
+@app.route('/api/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    name = data.get('name')
+    email = data.get('email')
+    if not name or not email:
+        return jsonify({'error': 'Name and email required'}), 400
+
+    user = User.query.filter_by(email=email).first()
+    if not user:
+        user = User(name=name, email=email)
+        db.session.add(user)
+        db.session.commit()
+    else:
+        user.name = name
+        db.session.commit()
+    return jsonify({'id': user.id, 'name': user.name, 'email': user.email})
+
+@app.route('/api/tasks', methods=['GET'])
+def get_tasks():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'user_id required'}), 400
+    tasks = Task.query.filter_by(user_id=user_id).order_by(Task.deadline).all()
+    return jsonify([task.to_dict() for task in tasks])
+
+@app.route('/api/tasks', methods=['POST'])
+def create_task():
+    data = request.get_json()
+    try:
+        deadline = datetime.strptime(data['deadline'], '%Y-%m-%d').date() if data.get('deadline') else None
+    except:
+        deadline = None
+    
+    task = Task(
+        title=data['title'],
+        description=data.get('description', ''),
+        deadline=deadline,
+        priority=data.get('priority', 2),
+        category=data.get('category', 'myself'),
+        user_id=data['user_id']
+    )
+    db.session.add(task)
+    db.session.commit()
+    return jsonify(task.to_dict()), 201
+
+@app.route('/api/tasks/<int:task_id>', methods=['PUT'])
+def update_task(task_id):
+    task = Task.query.get_or_404(task_id)
+    data = request.get_json()
+    if 'title' in data:
+        task.title = data['title']
+    if 'description' in data:
+        task.description = data['description']
+    if 'deadline' in data:
+        try:
+            task.deadline = datetime.strptime(data['deadline'], '%Y-%m-%d').date() if data['deadline'] else None
+        except:
+            pass
+    if 'priority' in data:
+        task.priority = data['priority']
+    if 'category' in data:
+        task.category = data['category']
+    if 'status' in data:
+        task.status = data['status']
+        if data['status']:
+            update_streak(task.user_id)
+    db.session.commit()
+    return jsonify(task.to_dict())
+
+@app.route('/api/tasks/<int:task_id>', methods=['DELETE'])
+def delete_task(task_id):
+    task = Task.query.get_or_404(task_id)
+    db.session.delete(task)
+    db.session.commit()
+    return jsonify({'result': 'ok'})
+
+
+def update_streak(user_id):
+    user = User.query.get(user_id)
+    today = date.today()
+
+    task_today = Task.query.filter_by(user_id=user_id, status=True).filter(db.func.date(Task.created_at) == today.isoformat()).first()
+
+    if task_today:
+        yesterday = today - timedelta(days=1)
+        task_yesterday = Task.query.filter_by(user_id=user_id, status=True).filter(db.func.date(Task.created_at) == yesterday.isoformat()).first()
+        if task_yesterday:
+            user.streak += 1
+        else:
+            user.streak = 1
+        db.session.commit()
+
+@app.route('/api/stats', methods=['GET'])
+def get_stats():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'user_id required'}), 400
+    user = User.query.get(user_id)
+    if not user:
+        return jsonify({'error': 'User not found'}), 404
+    
+
+    total_tasks = Task.query.filter_by(user_id=user_id).count()
+    today = date.today()
+    completed_today = Task.query.filter_by(user_id=user_id, status=True).filter(db.func.date(Task.created_at) == today.isoformat()).count()
+
+    last_7_days = []
+    for i in range(6, -1, -1):
+        day = today - timedelta(days=i)
+        count = Task.query.filter_by(user_id=user_id, status=True).filter(db.func.date(Task.created_at) == day.isoformat()).count()
+        last_7_days.append({'date': day.isoformat(), 'count': count})
+
+    return jsonify({
+        'total_tasks': total_tasks,
+        'completed_today': completed_today,
+        'streak': user.streak,
+        'weekly': last_7_days
+    })
+
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)
+
+

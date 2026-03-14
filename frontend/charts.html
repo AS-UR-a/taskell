@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Taskell — графики</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="dashboard.html">Главная</a>
+        <a href="charts.html" class="active">Графики</a>
+        <a href="profile.html">Профиль</a>
+    </div>
+    <main class="app-container">
+        <h2 style="font-weight: 500; margin-bottom: 1rem;">Выполненные задачи за 7 дней</h2>
+        <div class="chart-container">
+            <canvas id="weeklyChart"></canvas>
+        </div>
+    </main>
+    <script src="js/charts.js"></script>
+</body>
+</html>

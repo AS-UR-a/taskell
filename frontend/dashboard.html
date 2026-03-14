@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Taskell — задачи</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="dashboard.html" class="active">Главная</a>
+        <a href="charts.html">Графики</a>
+        <a href="profile.html">Профиль</a>
+    </div>
+    <main class="app-container">
+        <div class="filters-bar">
+            <select id="categoryFilter">
+                <option value="all">Все категории</option>
+                <option value="Работа">Работа</option>
+                <option value="Личное">Личное</option>
+                <option value="Учеба">Учеба</option>
+            </select>
+            <button class="btn-add" id="addTaskBtn">+ Добавить задачу</button>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+    </main>
+
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3 id="modalTitle">Новая задача</h3>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <label for="taskTitle">Название</label>
+                <input type="text" id="taskTitle" required>
+                <label for="taskDescription">Описание</label>
+                <textarea id="taskDescription" rows="2"></textarea>
+                <label for="taskDeadline">Дедлайн</label>
+                <input type="date" id="taskDeadline">
+                <label for="taskPriority">Приоритет</label>
+                <select id="taskPriority">
+                    <option value="1">Высокий</option>
+                    <option value="2" selected>Средний</option>
+                    <option value="3">Низкий</option>
+                </select>
+                <label for="taskCategory">Категория</label>
+                <select id="taskCategory">
+                    <option value="Работа">Работа</option>
+                    <option value="Личное">Личное</option>
+                    <option value="Учеба">Учеба</option>
+                </select>
+                <button type="submit">Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
