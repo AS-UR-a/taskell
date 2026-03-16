@@ -1,10 +1,12 @@
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, make_response
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from models import db, User, Task
 from datetime import datetime, date, timedelta
 import os
 import sys
+import csv
+from io import StringIO
 
 if getattr(sys, 'frozen', False):
     base_path = sys._MEIPASS
@@ -35,6 +37,36 @@ def serve_index():
 @app.route('/<path:path>')
 def serve_static(path):
     return send_from_directory(app.static_folder, path)
+
+
+@app.route('/api/export')
+def export_tasks():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'user_id required'}), 400
+
+    tasks = Task.query.filter_by(user_id=user_id).order_by(Task.deadline).all()
+
+    si = StringIO()
+    cw = csv.writer(si)
+
+    cw.writerow(['ID', 'Название', 'Описание', 'Дедлайн', 'Приоритет', 'Категория', 'Статус', 'Дата создания'])
+    for task in tasks:
+        cw.writerow({
+            task.id,
+            task.title,
+            task.description,
+            task.deadline.isoformat() if task.deadline else '',
+            task.priority,
+            task.category,
+            'Выполнено' if task.status else 'В работе',
+            task.created_at.isoformat()
+        })
+
+    output = make_response(si.getvalue())
+    output.headers["Content-Discription"] = "attachment; filename=tasks_export.csv"
+    output.headers["Content-type"] = "text/csv; charset=utf-8"
+    return output
 
 
 @app.route('/api/login', methods=['POST'])

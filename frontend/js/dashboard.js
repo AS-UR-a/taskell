@@ -1,3 +1,4 @@
+// dashboard.js
 const user = JSON.parse(sessionStorage.getItem('user'));
 if (!user) {
     window.location.href = 'index.html';
@@ -11,6 +12,7 @@ const taskForm = document.getElementById('taskForm');
 const modalTitle = document.getElementById('modalTitle');
 const taskIdField = document.getElementById('taskId');
 const categoryFilter = document.getElementById('categoryFilter');
+const exportBtn = document.getElementById('exportBtn'); // кнопка экспорта
 
 addBtn.onclick = () => {
     modalTitle.textContent = 'Новая задача';
@@ -157,6 +159,31 @@ taskForm.addEventListener('submit', async (e) => {
         console.error('Ошибка сохранения задачи:', err);
     }
 });
+
+// Обработчик экспорта
+if (exportBtn) {
+    exportBtn.addEventListener('click', async () => {
+        try {
+            const response = await fetch(`http://127.0.0.1:5000/api/export?user_id=${user.id}`);
+            if (response.ok) {
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'tasks_export.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            } else {
+                alert('Ошибка экспорта');
+            }
+        } catch (err) {
+            console.error('Export error:', err);
+            alert('Не удалось выполнить экспорт');
+        }
+    });
+}
 
 categoryFilter.addEventListener('change', renderTasks);
 
