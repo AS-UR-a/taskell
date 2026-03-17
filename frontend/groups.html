@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taskell — Группы</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="nav-bar">
+        <a href="dashboard.html">Главная</a>
+        <a href="charts.html">Графики</a>
+        <a href="groups.html" class="active">Группы</a>
+        <a href="profile.html">Профиль</a>
+    </div>
+
+    <main class="app-container">
+        <div class="groups-header">
+            <h1>Мои группы</h1>
+            <button class="btn-add" id="createGroupBtn">+ Создать группу</button>
+        </div>
+
+        <!-- Список групп -->
+        <div id="groupsList" class="groups-list"></div>
+    </main>
+
+    <!-- Модальное окно создания группы -->
+    <div id="createGroupModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeCreateModal">&times;</span>
+            <h3>Создать новую группу</h3>
+            <form id="createGroupForm">
+                <label for="groupName">Название группы</label>
+                <input type="text" id="groupName" placeholder="Например: Рабочий проект" required>
+
+                <label for="memberEmails">Email участников (через запятую)</label>
+                <input type="text" id="memberEmails" placeholder="email1@example.com, email2@example.com">
+                <small>Владелец добавляется автоматически</small>
+
+                <button type="submit">Создать группу</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно просмотра задач группы -->
+    <div id="groupTasksModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <span class="close" id="closeGroupTasksModal">&times;</span>
+            <div class="group-detail-header">
+                <button class="back-btn" id="backFromGroupTasks">←</button>
+                <div class="group-title">
+                    <h2 id="groupNameHeader"></h2>
+                    <p>Владелец: <span id="groupOwnerName"></span></p>
+                </div>
+            </div>
+
+            <!-- Секция участников -->
+            <div class="members-section">
+                <h3>Участники</h3>
+                <div id="membersList" class="members-list"></div>
+                
+                <!-- Форма добавления участника (только для владельца) -->
+                <div id="addMemberContainer" style="display: none;" class="add-member-input">
+                    <input type="email" id="newMemberEmail" placeholder="Email нового участника">
+                    <button class="btn-add" id="addMemberBtn">Добавить</button>
+                </div>
+            </div>
+
+            <!-- Заголовок задач -->
+            <div class="group-tasks-header">
+                <h3>Задачи группы</h3>
+                <button class="btn-add" id="addGroupTaskBtn" style="display: none;">+ Добавить задачу</button>
+            </div>
+
+            <!-- Список задач группы -->
+            <div id="groupTasksList" class="task-list"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно создания/редактирования задачи в группе -->
+    <div id="groupTaskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeGroupTaskModal">&times;</span>
+            <h3 id="groupTaskModalTitle">Новая задача в группе</h3>
+            <form id="groupTaskForm">
+                <input type="hidden" id="groupTaskId">
+                <input type="hidden" id="currentGroupId">
+
+                <label for="groupTaskTitle">Название</label>
+                <input type="text" id="groupTaskTitle" required>
+
+                <label for="groupTaskDescription">Описание</label>
+                <textarea id="groupTaskDescription" rows="2"></textarea>
+
+                <label for="groupTaskDeadline">Дедлайн</label>
+                <input type="date" id="groupTaskDeadline">
+
+                <label for="groupTaskPriority">Приоритет</label>
+                <select id="groupTaskPriority">
+                    <option value="1">Высокий</option>
+                    <option value="2" selected>Средний</option>
+                    <option value="3">Низкий</option>
+                </select>
+
+                <label for="groupTaskAssignedTo">Назначить пользователю (email)</label>
+                <select id="groupTaskAssignedTo">
+                    <option value="">-- Общая задача --</option>
+                </select>
+                <small>Если не указан, задача будет общей для всех</small>
+
+                <button type="submit">Сохранить</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/groups.js"></script>
+</body>
+</html>
