@@ -20,7 +20,7 @@ class Task(db.Model):
     category = db.Column(db.String(50), default='myself')
     status = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
-    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)   # создатель задачи (владелец)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
 
     def to_dict(self):
         return {
@@ -33,6 +33,4 @@ class Task(db.Model):
             'status': self.status,
             'created_at': self.created_at.isoformat(),
             'user_id': self.user_id,
-            'group_id': self.group_id,
-            'assigned_to': self.assigned_to
         }

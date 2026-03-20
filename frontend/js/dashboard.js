@@ -1,4 +1,3 @@
-// dashboard.js
 const user = JSON.parse(sessionStorage.getItem('user'));
 if (!user) {
     window.location.href = 'index.html';
@@ -61,10 +60,10 @@ function renderTasks() {
         item.className = `task-item ${task.priority === 1 ? 'high' : task.priority === 2 ? 'medium' : 'low'}`;
         item.innerHTML = `
             <div class="task-info">
-                <h4>${task.title}</h4>
+                <h4>${escapeHtml(task.title)}</h4>
                 <div class="task-meta">
                     ${task.category} | ${task.deadline ? 'до ' + task.deadline : 'без срока'}
-                    ${task.description ? '<br><small>' + task.description + '</small>' : ''}
+                    ${task.description ? '<br><small>' + escapeHtml(task.description) + '</small>' : ''}
                 </div>
             </div>
             <div class="task-actions">
@@ -186,5 +185,15 @@ if (exportBtn) {
 }
 
 categoryFilter.addEventListener('change', renderTasks);
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
+}
 
 loadTasks();

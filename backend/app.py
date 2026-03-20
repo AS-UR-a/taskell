@@ -142,14 +142,12 @@ def delete_task(task_id):
     db.session.commit()
     return jsonify({'result': 'ok'})
 
-
 def update_streak(user_id):
     user = User.query.get(user_id)
     if not user:
         return
     today = date.today()
     task_today = Task.query.filter_by(user_id=user_id, status=True).filter(db.func.date(Task.created_at) == today.isoformat()).first()
-
     if task_today:
         yesterday = today - timedelta(days=1)
         task_yesterday = Task.query.filter_by(user_id=user_id, status=True).filter(db.func.date(Task.created_at) == yesterday.isoformat()).first()
@@ -184,6 +182,128 @@ def get_stats():
         'streak': user.streak,
         'weekly': last_7_days
     })
+
+# ==================== МЕТОДИКИ ПЛАНИРОВАНИЯ ====================
+
+@app.route('/api/tasks/eisenhower', methods=['GET'])
+def eisenhower_matrix():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'user_id required'}), 400
+
+    tasks = Task.query.filter_by(user_id=user_id).all()
+    today = date.today()
+    matrix = {
+        'important_urgent': [],
+        'important_not_urgent': [],
+        'not_important_urgent': [],
+        'not_important_not_urgent': []
+    }
+
+    for task in tasks:
+        important = (task.priority <= 2)
+        urgent = (task.deadline and (task.deadline - today).days <= 3)
+
+        if important and urgent:
+            matrix['important_urgent'].append(task.to_dict())
+        elif important and not urgent:
+            matrix['important_not_urgent'].append(task.to_dict())
+        elif not important and urgent:
+            matrix['not_important_urgent'].append(task.to_dict())
+        else:
+            matrix['not_important_not_urgent'].append(task.to_dict())
+
+    return jsonify(matrix)
+
+@app.route('/api/tasks/pareto', methods=['GET'])
+def pareto_tasks():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'user_id required'}), 400
+
+    tasks = Task.query.filter_by(user_id=user_id).order_by(Task.priority, Task.deadline).all()
+    count = len(tasks)
+    top_20_percent = tasks[:max(1, int(count * 0.2))]
+
+    return jsonify([t.to_dict() for t in top_20_percent])
+
+def check_smart(task):
+    criteria = {
+        'specific': bool(task.title and len(task.title) > 5),
+        'measurable': bool(task.description and any(k in task.description.lower() for k in ['количество', '%', 'шт', 'часов', 'раз'])),
+        'achievable': True,
+        'relevant': True,
+        'time_bound': bool(task.deadline)
+    }
+    return criteria
+
+@app.route('/api/tasks/smart', methods=['GET'])
+def smart_tasks():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'user_id required'}), 400
+
+    tasks = Task.query.filter_by(user_id=user_id).all()
+    result = []
+    for task in tasks:
+        item = task.to_dict()
+        item['smart_criteria'] = check_smart(task)
+        result.append(item)
+    return jsonify(result)
+
+@app.route('/api/tasks/rule135', methods=['GET'])
+def rule_135():
+    user_id = request.args.get('user_id')
+    day_str = request.args.get('day')
+    if not user_id:
+        return jsonify({'error': 'user_id required'}), 400
+
+    if day_str:
+        try:
+            target_date = datetime.strptime(day_str, '%Y-%m-%d').date()
+        except:
+            target_date = date.today()
+    else:
+        target_date = date.today()
+
+    tasks = Task.query.filter_by(user_id=user_id, deadline=target_date).all()
+    tasks_sorted = sorted(tasks, key=lambda t: (t.priority, t.deadline or date.max))
+
+    big = tasks_sorted[:1] if len(tasks_sorted) >= 1 else []
+    medium = tasks_sorted[1:4] if len(tasks_sorted) >= 4 else tasks_sorted[1:]
+    small = tasks_sorted[4:] if len(tasks_sorted) > 4 else []
+
+    return jsonify({
+        'big': [t.to_dict() for t in big],
+        'medium': [t.to_dict() for t in medium],
+        'small': [t.to_dict() for t in small]
+    })
+
+# ------------------- Уведомления -------------------
+@app.route('/api/notifications', methods=['GET'])
+def get_notifications():
+    user_id = request.args.get('user_id')
+    if not user_id:
+        return jsonify({'error': 'user_id required'}), 400
+
+    today = date.today()
+    tomorrow = today + timedelta(days=1)
+
+    tasks = Task.query.filter(
+        Task.user_id == user_id,
+        Task.status == False,
+        Task.deadline.in_([today, tomorrow])
+    ).all()
+
+    result = []
+    for task in tasks:
+        diff = (task.deadline - today).days
+        urgency = 'сегодня' if diff == 0 else 'завтра'
+        result.append({
+            **task.to_dict(),
+            'urgency': urgency
+        })
+    return jsonify(result)
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

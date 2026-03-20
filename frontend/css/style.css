@@ -729,3 +729,245 @@ body {
     font-size: 1.8rem;
     font-weight: 600;
 }
+
+/* ========== СТРАНИЦА ПЛАНИРОВАНИЯ ========== */
+
+/* Блок выбора методики */
+.method-selector {
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 40px;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.method-selector label {
+    font-weight: 500;
+    color: #1d1d1f;
+}
+
+.method-selector select,
+.method-selector input {
+    background: rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 30px;
+    padding: 0.5rem 2rem 0.5rem 1rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #1d1d1f;
+    appearance: none;
+    cursor: pointer;
+}
+
+.method-selector select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 1.2rem;
+}
+
+.method-selector select:focus,
+.method-selector input:focus {
+    outline: none;
+    border-color: #0071e3;
+}
+
+.method-selector button {
+    background: #1d1d1f;
+    color: white;
+    border: none;
+    border-radius: 40px;
+    padding: 0.5rem 1.2rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+}
+
+.method-selector button:hover {
+    background: #2d2d2f;
+}
+
+.method-selector button:active {
+    transform: scale(0.96);
+}
+
+/* Результаты методик */
+#methodResult {
+    margin-top: 1rem;
+}
+
+/* Матрица Эйзенхауэра */
+.matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.matrix-cell {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 24px;
+    padding: 1.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.matrix-cell:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+}
+
+.matrix-cell h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    color: #1d1d1f;
+    border-left: 4px solid #0071e3;
+    padding-left: 0.75rem;
+}
+
+/* Общий список задач в карточках */
+.task-list-simple {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+}
+
+.task-list-simple li {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    background: white;
+    border-radius: 16px;
+    border-left: 4px solid #0071e3;
+    transition: box-shadow 0.2s;
+}
+
+.task-list-simple li:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.task-list-simple li strong {
+    font-weight: 600;
+    color: #1d1d1f;
+}
+
+.task-list-simple li small {
+    font-size: 0.8rem;
+    color: #6e6e73;
+    display: block;
+    margin-top: 0.25rem;
+}
+
+/* Приоритетные цвета для левой границы */
+.priority-high {
+    border-left-color: #ff3b30 !important;
+}
+
+.priority-medium {
+    border-left-color: #ff9f0a !important;
+}
+
+.priority-low {
+    border-left-color: #30b0c0 !important;
+}
+
+/* Правило 1-3-5 */
+.rule135-section {
+    margin-bottom: 2rem;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    padding: 1.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.rule135-section h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
+    color: #1d1d1f;
+    display: inline-block;
+    border-bottom: 2px solid #0071e3;
+    padding-bottom: 0.2rem;
+}
+
+/* SMART-таблица */
+.smart-table-container {
+    overflow-x: auto;
+}
+
+.smart-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(8px);
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.smart-table th,
+.smart-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.smart-table th {
+    background: rgba(0, 0, 0, 0.02);
+    font-weight: 600;
+    color: #1d1d1f;
+}
+
+.smart-table td {
+    color: #3a3a3c;
+}
+
+.smart-table tr:last-child td {
+    border-bottom: none;
+}
+
+.smart-badge {
+    display: inline-block;
+    width: 28px;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+/* Адаптивность для планирования */
+@media (max-width: 768px) {
+    .matrix-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .method-selector {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 1rem;
+    }
+
+    .method-selector select,
+    .method-selector input,
+    .method-selector button {
+        width: 100%;
+    }
+
+    .rule135-section {
+        padding: 1rem;
+    }
+}

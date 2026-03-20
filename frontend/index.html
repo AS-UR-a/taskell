@@ -8,14 +8,35 @@
 <body class="login-page">
     <div class="login-card">
         <h1>Taskell</h1>
-        <p>Организуй задачи красиво</p>
+        <p>Организуй задачи эффективно</p>
         <form id="loginForm">
-            <input type="text" id="name" placeholder="Имя" required>
+            <input type="text" id="name" placeholder="Ваше имя" required>
             <input type="email" id="email" placeholder="Email" required>
-            <button type="submit">Войти</button>
+            <button type="submit">Продолжить</button>
         </form>
-        <div class="info">Все данные хранятся локально</div>
+        <div class="info">Все данные сохраняются локально</div>
     </div>
-    <script src="js/auth.js"></script>
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            if (!name || !email) return;
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+                const user = await response.json();
+                sessionStorage.setItem('user', JSON.stringify(user));
+                window.location.href = 'dashboard.html';
+            } catch (err) {
+                alert('Ошибка входа');
+            }
+        });
+    </script>
 </body>
 </html>
