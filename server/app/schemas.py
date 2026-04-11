@@ -2,7 +2,6 @@ from pydantic import BaseModel, Field, ConfigDict
 from datetime import datetime
 from typing import Optional, List
 
-# Task schemas
 class TaskBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=200)
     description: Optional[str] = None
@@ -33,7 +32,6 @@ class TaskResponse(TaskBase):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Tag schemas
 class TagBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=50)
     color: str = "#4a5568"
@@ -46,7 +44,6 @@ class TagResponse(TagBase):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Profile schemas
 class ProfileBase(BaseModel):
     name: str = "Пользователь"
     email: Optional[str] = None
@@ -66,15 +63,14 @@ class ProfileResponse(ProfileBase):
     
     model_config = ConfigDict(from_attributes=True)
 
-# Stats schemas
 class StatsResponse(BaseModel):
     total_tasks: int
     completed_tasks: int
     completion_rate: float
     current_streak: int
     longest_streak: int
-    weekly_completed: List[int]  # 7 days
-    weekly_created: List[int]    # 7 days
+    weekly_completed: List[int] 
+    weekly_created: List[int]  
 
 class EisenhowerStats(BaseModel):
     urgent_important: int

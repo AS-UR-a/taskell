@@ -2,8 +2,8 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-/server/app/config.py
-/server/taskel.db
+server/app/config.py
+server/taskel.db
 venv/
 env/
 ENV/

@@ -20,7 +20,6 @@ class Task(Base):
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, onupdate=func.now())
     
-    # Relationships
     tags = relationship("TaskTag", back_populates="task", cascade="all, delete-orphan")
     
     __table_args__ = (
