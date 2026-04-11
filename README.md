@@ -251,7 +251,6 @@ This project is distributed under the MIT license. See the [LICENSE](LICENSE) fi
 
 <div align="center">
 Made with ❤️ for better productivity  
-[Report an issue](https://github.com/yourusername/taskell/issues) · [Request a feature](https://github.com/yourusername/taskell/issues)
 </div>
 
 ---
@@ -510,5 +509,4 @@ npm run dist:linux
 
 <div align="center">
 Сделано с ❤️ для повышения продуктивности  
-[Сообщить об ошибке](https://github.com/yourusername/taskell/issues) · [Запросить функцию](https://github.com/yourusername/taskell/issues)
 </div>
