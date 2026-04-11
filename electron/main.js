@@ -7,7 +7,7 @@ const { ServerManager } = require('./server-manager');
 let mainWindow;
 let serverManager;
 
-// Single instance lock
+
 const gotTheLock = app.requestSingleInstanceLock();
 
 if (!gotTheLock) {
@@ -38,10 +38,8 @@ function createWindow() {
         show: false
     });
 
-    // Load frontend
     const frontendPath = path.join(__dirname, '../frontend/index.html');
     
-    // Check if frontend exists
     if (!fs.existsSync(frontendPath)) {
         console.error(`Frontend not found at: ${frontendPath}`);
         dialog.showErrorBox('Ошибка', `Файл frontend не найден: ${frontendPath}`);
@@ -51,23 +49,19 @@ function createWindow() {
     
     mainWindow.loadFile(frontendPath);
 
-    // Show window when ready
     mainWindow.once('ready-to-show', () => {
         mainWindow.show();
     });
 
-    // Handle external links
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
         dialog.showErrorBox('Внешняя ссылка', `Taskell не может открыть внешние ссылки: ${url}`);
         return { action: 'deny' };
     });
 
-    // Dev tools in development
     if (process.env.NODE_ENV === 'development') {
         mainWindow.webContents.openDevTools();
     }
     
-    // Log any renderer process errors
     mainWindow.webContents.on('crashed', () => {
         console.error('Renderer process crashed');
         dialog.showErrorBox('Ошибка', 'Произошла ошибка в приложении. Пожалуйста, перезапустите.');
@@ -78,8 +72,7 @@ app.whenReady().then(async () => {
     console.log('Electron app ready');
     console.log('Current directory:', __dirname);
     console.log('Python path check:', process.env.PATH);
-    
-    // Initialize server manager
+
     serverManager = new ServerManager();
 
     ipcMain.handle('show-notification', (event, { title, body }) => {
@@ -122,7 +115,6 @@ app.on('before-quit', async (event) => {
     app.exit();
 });
 
-// IPC handlers
 ipcMain.handle('get-version', () => {
     return app.getVersion();
 });
